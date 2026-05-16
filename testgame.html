@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Woman the City Erased</title>
+  <style>
+    :root {
+      --bg: #050509;
+      --panel: rgba(9, 9, 14, 0.88);
+      --panel2: rgba(255, 255, 255, 0.08);
+      --paper: #f4f0e8;
+      --paperText: #111111;
+      --text: #f8fafc;
+      --muted: #d4d4d8;
+      --line: rgba(255, 255, 255, 0.13);
+      --danger: #fecaca;
+      --accent: #fbbf24;
+      --blue: #bfdbfe;
+      --shadow: 0 24px 80px rgba(0,0,0,0.5);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 30% 20%, rgba(255,255,255,0.16), transparent 18%),
+        radial-gradient(circle at 70% 30%, rgba(126,34,206,0.28), transparent 24%),
+        radial-gradient(circle at 60% 80%, rgba(194,65,12,0.25), transparent 25%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding: 18px;
+    }
+
+    .app {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.11);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      overflow: hidden;
+    }
+
+    .main-card { padding: 20px; }
+    .side-card { padding: 18px; margin-bottom: 18px; }
+
+    .scene-art {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,0.12);
+      height: 330px;
+      box-shadow: 0 22px 70px rgba(0,0,0,0.55);
+      margin-bottom: 22px;
+      background: #111827;
+    }
+
+    .scene-art.compact {
+      height: 210px;
+      margin-bottom: 16px;
+    }
+
+    .scene-art svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .art-fade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.78), rgba(0,0,0,0.1), transparent);
+      pointer-events: none;
+    }
+
+    .art-label {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 12px;
+      font-size: 11px;
+      letter-spacing: 0.23em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.78);
+      font-weight: 800;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      font-size: clamp(2.6rem, 7vw, 5.2rem);
+      line-height: 0.95;
+      letter-spacing: -0.05em;
+      margin-bottom: 18px;
+      font-weight: 950;
+    }
+
+    h2 {
+      font-size: clamp(2rem, 5vw, 4.2rem);
+      line-height: 1;
+      letter-spacing: -0.04em;
+      margin-bottom: 16px;
+      font-weight: 950;
+    }
+
+    .screen { display: none; animation: rise 220ms ease-out; }
+    .screen.active { display: block; }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 999px;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      border-bottom: 1px solid currentColor;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.24em;
+      font-weight: 950;
+    }
+
+    .tag.dark { color: #d4d4d8; }
+    .tag.paper { color: #3f3f46; }
+
+    .story-panel {
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      padding: 20px;
+      line-height: 1.72;
+      margin: 14px 0;
+      font-family: Georgia, Cambria, "Times New Roman", serif;
+      font-size: 18px;
+      background: rgba(0,0,0,0.45);
+      color: var(--text);
+      box-shadow: 0 14px 40px rgba(0,0,0,0.22);
+    }
+
+    .story-panel.place {
+      background: rgba(2, 6, 23, 0.72);
+      border-color: rgba(125, 211, 252, 0.22);
+      font-style: italic;
+      font-size: 18px;
+    }
+
+    .story-panel.paper {
+      background: var(--paper);
+      color: var(--paperText);
+      border-color: rgba(255,255,255,0.25);
+    }
+
+    .story-panel.clean {
+      background: rgba(255,255,255,0.08);
+      font-family: inherit;
+      font-size: 16px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      font: inherit;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--text);
+      color: #050505;
+      border-radius: 18px;
+      padding: 16px 24px;
+      font-weight: 900;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.28);
+      transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+      min-height: 52px;
+    }
+
+    .btn.secondary {
+      background: rgba(255,255,255,0.12);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .btn.danger {
+      background: #fee2e2;
+      color: #450a0a;
+    }
+
+    .btn:hover, .choice:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.38);
+    }
+
+    .choice-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .choice {
+      width: 100%;
+      text-align: left;
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: var(--paper);
+      color: #111111;
+      padding: 18px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.28);
+      transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .choice-inner {
+      display: flex;
+      align-items: flex-start;
+      gap: 15px;
+    }
+
+    .choice-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #09090b;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      font-weight: 950;
+      margin-top: 2px;
+    }
+
+    .choice-title {
+      font-family: Georgia, Cambria, "Times New Roman", serif;
+      font-size: 20px;
+      font-weight: 950;
+      line-height: 1.18;
+      margin-bottom: 10px;
+    }
+
+    .hint-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .hint {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 9px;
+      background: rgba(9,9,11,0.1);
+      color: #27272a;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .small-heading {
+      font-size: 13px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #fafafa;
+      font-weight: 950;
+      margin: 18px 0 12px;
+    }
+
+    .stats-grid, .combat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .combat-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin: 14px 0;
+    }
+
+    .stat, .combat-stat {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      padding: 13px;
+      font-size: 14px;
+    }
+
+    .combat-stat .big {
+      font-size: 30px;
+      font-weight: 950;
+      margin-top: 5px;
+    }
+
+    .stat-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: #d4d4d8;
+      font-weight: 950;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+      color: #f4f4f5;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .bar {
+      height: 12px;
+      background: #27272a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 50%;
+      background: #ffffff;
+      transition: width 180ms ease;
+    }
+
+    .bar-fill.enemy { background: #fecaca; }
+
+    .side-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .side-title h3 {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .subtle {
+      color: #f4f4f5;
+      font-size: 14px;
+      line-height: 1.4;
+      margin-top: 4px;
+    }
+
+    .list-item {
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.09);
+      color: #f4f4f5;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .list-item:last-child { border-bottom: 0; }
+
+    .cost {
+      background: rgba(127,29,29,0.42);
+      color: #fee2e2;
+      border-radius: 14px;
+      padding: 9px 10px;
+      font-size: 14px;
+      line-height: 1.35;
+      margin-bottom: 8px;
+    }
+
+    .relic {
+      background: rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .relic strong { display: block; }
+    .relic span { display: block; color: #f4f4f5; font-size: 14px; margin-top: 4px; }
+
+    .chapter-mark {
+      font-size: 13px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: #f4f4f5;
+      font-weight: 850;
+      margin-bottom: 12px;
+    }
+
+    .icon { font-weight: 950; }
+
+    @media (max-width: 900px) {
+      body { padding: 10px; }
+      .app { grid-template-columns: 1fr; }
+      .scene-art { height: 260px; }
+      .scene-art.compact { height: 170px; }
+      .combat-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .main-card, .side-card { padding: 14px; }
+      h1 { font-size: clamp(2.4rem, 13vw, 4.5rem); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <main class="card main-card">
+      <div id="mainArt"></div>
+      <section id="gameScreen"></section>
+    </main>
+
+    <aside>
+      <div class="card side-card">
+        <div id="sideArt"></div>
+        <div class="side-title">
+          <div>
+            <h3>Eli Vale</h3>
+            <div class="subtle">Nora's estranged younger brother. He left eight years ago. He came back late.</div>
+          </div>
+          <div style="font-size: 26px">🔥</div>
+        </div>
+        <div class="bar-label"><span>Eli HP</span><span id="hpText"></span></div>
+        <div class="bar"><div id="hpBar" class="bar-fill"></div></div>
+        <div class="bar-label"><span>Nora Remembered</span><span id="noraText"></span></div>
+        <div class="bar"><div id="noraBar" class="bar-fill"></div></div>
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="story-panel paper" style="font-size:14px; margin-top:14px;">
+          <div class="tag paper">Old family damage</div>
+          <div>Eli is Nora's brother. The story is about guilt, family duty, and trying to come back after leaving someone alone too long.</div>
+        </div>
+      </div>
+
+      <div class="card side-card">
+        <strong>📖 Relics</strong>
+        <div id="relicsList" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card side-card">
+        <strong>Costs Paid</strong>
+        <div id="costsList" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card side-card">
+        <strong>Run Log</strong>
+        <div id="logList" style="margin-top:12px"></div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const START = {
+      level: 1, hp: 42, maxHp: 42, atk: 6, def: 1,
+      grit: 0, mercy: 0, truth: 0, heat: 0, nora: 10, trust: 5,
+      relics: [], costs: [], chapter: 0, xp: 0,
+    };
+
+    const chapters = [
+      {
+        title: "Nora's Room",
+        image: "room",
+        place: "Rain ticks against the fire escape. A missing poster curls above Nora's own bed.",
+        story: "The key Nora mailed him still smells faintly of brass and cigarettes. Eli turns it in a lock he has not touched in eight years. Inside, the apartment is too warm. Coffee has gone gray in a mug. A kettle clicks on and off over an empty flame. Nora sits on the bed in yesterday's clothes, one sock on, one bare foot pressed white against the floorboards. She looks at him carefully, almost politely. On the wall behind her is a poster with her face on it. MISSING. NORA VALE. The paper has yellowed at the corners. Eli says her name. Nora flinches, then smiles because she knows she is supposed to. 'I'm sorry,' she says. 'Were we close?'",
+        boss: "The Clerk Who Erases Adults", bossHp: 58, bossAtk: 11,
+      },
+      {
+        title: "The House That Keeps Receipts",
+        image: "hall",
+        place: "Ward House smells of boiled cabbage, wet coats, and old paper kept too long.",
+        story: "The front bell does not ring when Eli enters. It sighs. Receipts cover the hallway walls in overlapping scales: pawn tickets, rent slips, apology notes written in blocky panic, court forms, napkins with phone numbers no one should call. A woman in room 2B has set dinner for two, but dust fills the second plate. A man in slippers kisses a photograph of a stranger and puts it face down. At the end of the hall, Mrs. Ward writes in a ledger with Nora's pen. 'She was punctual,' Mrs. Ward says, without looking up. 'That counts for something here.'",
+        boss: "Mrs. Ward, Keeper of Debts", bossHp: 76, bossAtk: 14,
+      },
+      {
+        title: "Jax Mercer Goes Live",
+        image: "street",
+        place: "Neon trembles in the puddles. Every screen seems to know Nora's face before Eli does.",
+        story: "Jax Mercer finds Eli outside a closed pharmacy, camera light already on. His coat is dry despite the rain. Behind him, a billboard flickers between perfume, lottery numbers, and Nora's missing poster. The chat on Jax's phone climbs too fast to read. Praying for her. Fake. Brother looks guilty. Ask him about the father. Jax lowers his voice like a priest at a bedside. 'People ignore grief until it performs,' he says. 'Let me make them watch.' Eli sees a police cruiser pass without slowing. He sees three strangers lift their phones.",
+        boss: "Jax's Audience", bossHp: 92, bossAtk: 17,
+      },
+      {
+        title: "The Mirror That Offers Mercy",
+        image: "mirror",
+        place: "The old studio is full of families smiling from frames no one bought.",
+        story: "The last address in Nora's notebook leads to a photography studio with dust on the welcome mat and dead flies in the window track. In the back room, a mirror stands taller than the door. Eli's reflection is already waiting with its hands clean. Better posture. Better coat. No bitten nails. No tremor at the mouth when Nora's name is spoken. The reflection touches the glass from the other side. 'You came back late,' it says. 'I came back useful.' On a table nearby, someone has arranged a pair of scissors, a hospital bracelet, and a childhood photograph with Eli's face rubbed pale.",
+        boss: "The Better Eli", bossHp: 112, bossAtk: 21,
+      },
+      {
+        title: "The City That Learned Her Name",
+        image: "street",
+        place: "Dawn stains the crosswalks gray. The city starts correcting itself and gets the answers wrong.",
+        story: "After the mirror cracks, every sign in the district begins to stutter. NORA VALE becomes NORA VAIL, then NO RECORD, then PLEASE TRY AGAIN. Bus shelters display missing faces Eli has never seen. A nurse. A janitor. A court interpreter. A man holding grocery bags in both hands. Their names appear for a second, then smear into advertisements. Nora's notebook falls open in the rain. Beside each photograph she has written one sentence in red pencil: called his daughter every Sunday; fed the stray cats behind Mercy Hospital; remembered everyone's birthday; was still here. The streetlights blink like tired eyes. Somewhere beneath the asphalt, a file cabinet slams shut.",
+        boss: "The City of Forgotten Adults", bossHp: 138, bossAtk: 24,
+      },
+    ];
+
+    const encounters = [
+      { title: "The Hospital Bracelet", image: "room", text: "The bracelet is tucked inside a sugar tin with two buttons and a dead lighter. NORA VALE is printed in blue block letters. The admission date is tomorrow. The nurse's signature belongs to a woman whose obituary is taped to Nora's case wall.", choices: [
+        { label: "Take Nora to the hospital now", mercy: 2, trust: 2, nora: -1, cost: "Lost time chasing official help", line: "The receptionist types Nora's name three times. Each time, the computer dings and clears the field. Behind her, the waiting room TV whispers 'Vale' before the weather report turns to snow." },
+        { label: "Hide the bracelet from Nora", grit: 2, nora: 1, trust: -2, cost: "Protected Nora by lying to her", line: "Nora sleeps with her hand under the pillow. You slide the tin into your backpack. In the dark, she says, 'I heard that,' but does not open her eyes." },
+        { label: "Call the dead nurse's number", truth: 3, heat: 1, hp: -6, line: "The phone clicks alive. A woman hums the song Nora used to sing while cutting your hair. Blood drops onto the bracelet before you can speak." },
+      ]},
+      { title: "Mrs. Ward's Ledger", image: "hall", text: "Mrs. Ward turns the ledger so Eli can see the page. Nora's signature leans hard to the right. Beneath it, in the same ink, is Eli's name. The ink is still wet.", choices: [
+        { label: "Steal the page", grit: 3, truth: 1, trust: -2, cost: "Stole from people already ruined", line: "The page folds itself against your ribs like a second lung. Down the hall, twelve locks snap shut in twelve different rhythms." },
+        { label: "Trade one painful memory for it", mercy: 2, truth: 2, nora: 2, cost: "Forgot the last good day before leaving home", line: "Mrs. Ward pinches the memory from your temple like lint. You feel relief first. Then you realize relief has taken the shape of a hole." },
+        { label: "Refuse the bargain and fight through", fight: true, enemy: "Receipt Man", hpEnemy: 38, atkEnemy: 12, line: "The papers lift from the walls like birds with teeth." },
+      ]},
+      { title: "The Livestream Bargain", image: "street", text: "Jax shows Eli a clip already edited: Nora's face, rain on glass, Eli's shaken voice looped under music. The caption reads: HE FOUND HIS MISSING SISTER. SHE DOESN'T KNOW HIM.", choices: [
+        { label: "Let Jax stream everything", heat: 5, nora: 2, trust: -3, cost: "Let strangers own Nora's fear", line: "The view count blooms. A woman messages with a real address. A man posts Nora's childhood photo with devil horns. Both notifications arrive at the same time." },
+        { label: "Let Jax stream only Eli", heat: 3, grit: 1, hp: -5, line: "Jax crops Nora out. Your wet face fills the frame. By midnight, strangers are calling you brave, guilty, hot, fake, and brother of the year." },
+        { label: "Break his camera", grit: 2, mercy: -1, fight: true, enemy: "Jax Mercer", hpEnemy: 44, atkEnemy: 14, line: "The lens spiders across the pavement. Jax looks at the broken camera, then at you, and his smile arrives before his anger does." },
+      ]},
+      { title: "The Better Eli", image: "mirror", text: "The man in the mirror wears Eli's face without the exhaustion. His shoes are polished. His jaw is still. He has Nora's spare key on a silver ring, as if he never gave it back.", choices: [
+        { label: "Let him take control for one hour", heat: 1, truth: 2, nora: 2, cost: "Let the cold version of Eli make decisions", relic: "Mirror Hand", line: "For one hour your hands move before your conscience catches up. Doors open. People answer. Nora stops crying. You cannot remember what you threatened to make that happen." },
+        { label: "Smash the mirror", grit: 3, fight: true, enemy: "The Better Eli", hpEnemy: 52, atkEnemy: 16, line: "The first crack runs through his smile. The second crack runs through yours. Then his hand comes through the glass, dry and steady." },
+        { label: "Ask what he is afraid of", mercy: 2, truth: 3, hp: -4, line: "His eyes flick to the childhood photograph. 'The version of us no one needed,' he says. The mirror fogs from the inside." },
+      ]},
+      { title: "Nora's Voice Memo", image: "room", text: "Nora's phone lights up under a stack of unopened mail. One voice memo. Three weeks old. Her voice is flat with exhaustion: 'Eli, if I forget you, check the blue notebook. If I beg you to stop, don't be noble about it.'", choices: [
+        { label: "Tell Nora about the memo", truth: 3, trust: 2, hp: -4, line: "Nora listens twice. On the second playthrough, she mouths the words with herself. Then she asks you to lock the kitchen knives in the hall closet." },
+        { label: "Keep it secret until you know more", grit: 2, nora: 1, trust: -1, line: "You put the phone face down. Nora watches the black screen between you and does not ask why your hand is shaking." },
+        { label: "Delete it so Nora cannot be hurt by it", mercy: 1, truth: -2, trust: 1, cost: "Destroyed a truth to spare someone pain", line: "The file vanishes with a soft click. Nora exhales, almost smiling. The empty phone weighs more than it did with her voice inside it." },
+      ]},
+      { title: "The Man at the End of the Hall", image: "hall", text: "At the end of Ward House, an old man sits beside a lamp with no bulb. He has Nora's handwriting on his cuff. 'She came Thursdays,' he says. 'I'll tell you what she bought when you say why you left.'", choices: [
+        { label: "Tell the truth", truth: 4, trust: 1, hp: -5, line: "The words leave your mouth smaller than you expected. No thunder. No mercy. Just Mrs. Ward, somewhere upstairs, closing a drawer." },
+        { label: "Tell a useful lie", heat: 1, grit: 2, nora: 1, cost: "Lied well when honesty would hurt", line: "The lie comes out clean. The old man nods and points to room 4C. The door unlocks as if it prefers you this way." },
+        { label: "Threaten him", grit: 3, trust: -2, fight: true, enemy: "The Hall's Memory", hpEnemy: 46, atkEnemy: 15, line: "The old man closes his eyes. From behind every door, your own voice begins quoting you at your worst." },
+      ]},
+      { title: "The Photograph From Before", image: "room", text: "The photograph is wedged behind the microwave. Funeral clothes. Kitchen light. Nora's hand wrapped around Eli's so tightly the skin is white at the joints. Eli's face has been scratched away from inside the frame.", choices: [
+        { label: "Show Nora the photograph", truth: 2, trust: 2, hp: -3, line: "Nora presses one finger to the scraped oval where your face should be. 'Eli,' she says, and the kitchen clock starts ticking again." },
+        { label: "Keep it as evidence", grit: 2, truth: 1, trust: -1, cost: "Chose proof over comfort", line: "You wrap the frame in a dish towel. Nora's eyes follow your hands. The kettle begins to scream though no one turned it on." },
+        { label: "Break the glass and take the scratched piece", fight: true, enemy: "The Scratched-Out Son", hpEnemy: 42, atkEnemy: 13, line: "The missing shape of you peels off the photo and stands up." },
+      ]},
+      { title: "Nora's Case Wall", image: "room", text: "Nora's case wall has no red string. She hated theatrics. Instead there are neat columns: name, last seen, who stopped calling, object left behind. A nurse's badge. A bus mechanic's glove. A laundromat token taped beside a woman's smiling license photo.", choices: [
+        { label: "Follow Nora's pattern, not Nora's fear", truth: 4, nora: 1, hp: -4, line: "You read the last column. Daughter stopped visiting. Landlord changed locks. Husband remarried. Supervisor deleted schedule. Your mouth goes dry before you reach Nora's row." },
+        { label: "Focus only on saving Nora", grit: 3, nora: 2, mercy: -1, cost: "Ignored the others Nora tried to save", line: "You tear Nora's page free and leave the others pinned. The wall looks cleaner. That is the first ugly thing about it." },
+        { label: "Photograph the wall for Jax's audience", heat: 3, truth: 1, trust: -2, line: "The flash turns the wall white. Somewhere online, strangers zoom in on names Nora wrote gently by hand." },
+      ]},
+      { title: "The Clerk's Window", image: "hall", text: "At city records, the clerk opens five drawers. In one, Nora was born. In one, she died at nineteen. In one, she married a man Eli has never met. In the last drawer there is only dust and a coffee ring.", choices: [
+        { label: "Ask him who makes him change the files", truth: 3, mercy: 1, hp: -4, line: "The clerk takes off his glasses. The dents on his nose remain. 'Sometimes,' he says, 'the blank form is kinder than the phone call.'" },
+        { label: "Force open the drawer", grit: 3, fight: true, enemy: "The Clerk's Drawer", hpEnemy: 48, atkEnemy: 14, line: "The drawer opens too wide, like a mouth full of birth certificates." },
+        { label: "Forgive him before he asks", mercy: 3, trust: 1, nora: -1, line: "You say his name, reading it from the little plaque. He covers the plaque with his hand and cries without making sound." },
+      ]},
+      { title: "The Woman Who Forgot Her Husband", image: "hall", text: "Room 2B is set for dinner. One plate shines from use. The other wears a gray skin of dust. The resident pours tea into both cups and forgets, halfway through, which one was meant for her husband.", choices: [
+        { label: "Say love is worth the pain", mercy: 2, truth: 2, hp: -3, line: "She wipes the dusty plate with her sleeve. Her hand trembles. The clean circle looks like a moon." },
+        { label: "Admit some memories destroy people", truth: 3, grit: 1, cost: "Admitted forgetting can be mercy", line: "She nods once. A cabinet door behind her clicks open. Inside is Nora's blue notebook, wrapped in a man's necktie." },
+        { label: "Refuse the question", grit: 2, trust: -1, fight: true, enemy: "The Empty Chair", hpEnemy: 50, atkEnemy: 15, line: "The empty chair scrapes back from the table." },
+      ]},
+      { title: "Jax's Comment Section", image: "street", text: "Jax tilts the phone toward Eli. The chat climbs like insects up glass. Fake sister. Check Ward House basement. He killed her. My aunt saw Nora on Marlow Street. One username posts a photograph of Nora's apartment door from inside the hall.", choices: [
+        { label: "Use the address and ignore the cruelty", heat: 3, truth: 2, trust: -1, cost: "Used a mob because it was useful", line: "The address is real. So is the little cheer Jax makes when the chat realizes it helped." },
+        { label: "Make Jax shut the chat down", mercy: 2, grit: 2, hp: -5, line: "Jax kills the feed. The sudden quiet has weight. Three blocks away, no one sees the woman in slippers write Nora's name on a bus shelter." },
+        { label: "Answer the cruelest comment yourself", heat: 2, grit: 2, fight: true, enemy: "The Comment With Teeth", hpEnemy: 54, atkEnemy: 16, line: "Your reply posts itself before you finish typing. The screen bites back." },
+      ]},
+      { title: "The Woman in the Taxi", image: "street", text: "A taxi stops with no driver and the meter already running. In the back seat, a woman with Nora's mouth and gray in her curls rolls down the window. She holds a grocery list written in Eli's handwriting.", choices: [
+        { label: "Ask how Nora survives without you", truth: 4, nora: 1, hp: -6, line: "The older woman folds the grocery list. 'I learned to forgive you,' she says. 'I just had to survive you first.'" },
+        { label: "Refuse any future that costs Eli's life", grit: 3, trust: -1, nora: 1, line: "The meter runs backward. The older woman looks almost proud of you, and that is the worst part." },
+        { label: "Get in the taxi", mercy: 1, truth: 2, fight: true, enemy: "The Fare", hpEnemy: 58, atkEnemy: 17, line: "The doors lock. The driverless cab accelerates into a street that was demolished years ago." },
+      ]},
+      { title: "The Better Eli's Offer", image: "mirror", text: "The mirror writes the bargain in fog: NORA REMEMBERS. ELI FORGETS THE DEBT. Below it, smaller words appear: no apology owed, no childhood repaid, no one keeping score.", choices: [
+        { label: "Give up the apology", mercy: 3, nora: 3, cost: "Stopped needing Nora to repay childhood", line: "Something unclenches behind your ribs. For a terrible second, you miss the anger like a tooth your tongue keeps searching for." },
+        { label: "Demand the apology first", grit: 3, truth: 2, trust: -2, line: "Your reflection smiles before you do. 'There he is,' it says, and Nora's bracelet tightens on your wrist." },
+        { label: "Make the mirror say Nora's name", truth: 3, fight: true, enemy: "The Mouth in the Glass", hpEnemy: 62, atkEnemy: 18, line: "The mirror says her name wrong. You hit it before you know you have moved." },
+      ]},
+      { title: "The Last Voicemail", image: "mirror", text: "The voicemail has no sender. Nora's voice is younger, rough from crying. In the background, a microwave beeps three times. 'I made too much pasta,' she says. 'Come back if you want. Or don't. I just wanted one night where nobody leaves angry.'", choices: [
+        { label: "Listen to the whole message", truth: 3, mercy: 2, hp: -5, line: "The message ends. The phone keeps playing the room tone: refrigerator hum, rain, Nora breathing because she had not hung up yet." },
+        { label: "Delete it before it changes you", grit: 3, nora: -1, cost: "Deleted Nora's unsent forgiveness", line: "Your thumb moves before the second beep. The screen goes black. The refrigerator hum stops too." },
+        { label: "Play it for Nora", trust: 3, nora: 2, hp: -4, line: "Nora does not remember leaving it. She cries anyway." },
+      ]},
+      { title: "The People Nora Saved", image: "street", text: "At dawn, people gather outside the studio without being called. A mechanic with oil under her nails. A nurse in a coat over scrubs. A janitor holding a thermos. A court interpreter in slippers. Each carries a scrap of paper with Nora's handwriting on it.", choices: [
+        { label: "Ask them to help save Nora", trust: 3, mercy: 2, nora: 2, line: "The mechanic steps forward first. Then the nurse. Then the janitor. Their shadows touch Eli's on the wet pavement." },
+        { label: "Send them away before the city notices", grit: 2, nora: 1, trust: -2, cost: "Protected people by leaving Eli alone", line: "They leave because you ask gently. The street grows safer and emptier at the same time." },
+        { label: "Let Jax film their testimony", heat: 4, truth: 2, mercy: -1, line: "Jax's camera catches the nurse crying. By noon, someone has made her face into a banner." },
+      ]},
+    ];
+
+    const enemyLore = {
+      "Receipt Man": "A tenant-shaped stack of old receipts and apology notes. It attacks when Eli refuses Ward House's bargain.",
+      "Jax Mercer": "A fame-hungry occult streamer. He fights with light, exposure, and the threat of turning Nora into content.",
+      "The Better Eli": "The mirror's version of Eli: calmer, colder, and convinced that tenderness is a weakness.",
+      "The Hall's Memory": "The hallway wearing Eli's worst old words as a body. It punishes him for using fear instead of truth.",
+      "The Scratched-Out Son": "The missing shape from a family photograph. It is what the city thinks Eli should be: absent, blank, easy to remove.",
+      "The Clerk's Drawer": "A records drawer that opens like a mouth. It eats certificates, addresses, and proof that a person existed.",
+      "The Empty Chair": "The seat left across from someone who chose forgetting over grief. It hates being noticed.",
+      "The Comment With Teeth": "A cruel online comment made physical. It grows stronger when watched.",
+      "The Fare": "A driverless taxi meter that charges years instead of money.",
+      "The Mouth in the Glass": "The mirror's voice when it stops pretending to help.",
+      "The Clerk Who Erases Adults": "A city records worker who has become part of the erasure. He does not look evil. He looks tired.",
+      "Mrs. Ward, Keeper of Debts": "The owner of Ward House. She stores the memories adults could not bear to keep.",
+      "Jax's Audience": "Not one monster, but thousands of watching strangers. Their attention cuts, heals, distorts, and consumes.",
+      "The City of Forgotten Adults": "The final enemy: a whole city trained to misplace inconvenient people.",
+    };
+
+    const relationshipContext = "Eli Vale is Nora's estranged younger brother, not her husband. He left home eight years ago after their father's funeral. Nora stayed, became the responsible one, and paid for it. Now she is being erased while still alive, and Eli has come back late, guilty, and desperate to be useful.";
+
+    const relicPool = [
+      { name: "Mirror Hand", desc: "+3 attack. Every boss also gains +2 attack." },
+      { name: "Nora's Bracelet", desc: "+2 defense if Trust is 6 or higher." },
+      { name: "Ward's Ledger", desc: "+2 Truth after every boss." },
+      { name: "Broken Camera Lens", desc: "+2 Heat after fights." },
+    ];
+
+    let hero = structuredClone(START);
+    let screen = "title";
+    let log = ["Rain taps the glass. Nora's missing poster curls on the wall."];
+    let encounter = null;
+    let fight = null;
+    let ending = null;
+    let seen = [];
+    let storyMemory = "Nora's kettle clicks on and off. Eli still knows which cabinet holds the mugs.";
+
+    const $ = (id) => document.getElementById(id);
+    const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const escapeHTML = (str) => String(str).replace(/[&<>'"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;","\"":"&quot;"}[c]));
+
+    function stats() {
+      let atk = hero.atk + Math.floor(hero.grit / 3);
+      let def = hero.def + Math.floor(hero.trust / 4);
+      let maxHp = hero.maxHp;
+      if (hero.relics.includes("Mirror Hand")) atk += 3;
+      if (hero.relics.includes("Nora's Bracelet") && hero.trust >= 6) def += 2;
+      return { atk, def, maxHp };
+    }
+
+    function addLog(line) {
+      log = [line, ...log].slice(0, 8);
+    }
+
+    function sceneLabel(type) {
+      return {
+        room: "Scene Art: Nora's Apartment",
+        hall: "Scene Art: The Boarding House",
+        street: "Scene Art: Jax Goes Live",
+        mirror: "Scene Art: The Mirror Room",
+      }[type] || "Scene Art";
+    }
+
+    function sceneArt(type = "room", compact = false) {
+      const gradients = {
+        room: ["#0f172a", "#1e293b", "#7c2d12"],
+        hall: ["#111827", "#3f2f1f", "#78350f"],
+        street: ["#020617", "#581c87", "#be123c"],
+        mirror: ["#111827", "#1f2937", "#854d0e"],
+      }[type] || ["#111827", "#1f2937", "#854d0e"];
+      const rid = Math.random().toString(36).slice(2);
+      let body = "";
+      if (type === "room") {
+        body = `
+          <rect x="80" y="90" width="360" height="370" fill="#0b1220" opacity=".75" />
+          <line x1="260" y1="90" x2="260" y2="460" stroke="#93c5fd" opacity=".35" stroke-width="5" />
+          ${Array.from({ length: 24 }).map((_, i) => `<line x1="${95 + i * 14}" y1="90" x2="${60 + i * 15}" y2="460" stroke="#bfdbfe" opacity=".25" stroke-width="2" />`).join("")}
+          <rect x="620" y="300" width="430" height="120" rx="12" fill="#111827" />
+          <rect x="650" y="260" width="170" height="80" rx="18" fill="#334155" />
+          <circle cx="455" cy="250" r="50" fill="#d6a078" />
+          <path d="M405 235 Q455 170 505 235" fill="#111827" />
+          <rect x="395" y="300" width="160" height="210" rx="34" fill="#0f172a" />
+          <circle cx="745" cy="248" r="46" fill="#c98b68" />
+          <path d="M695 235 Q745 160 805 250" fill="#1f2937" />
+          <rect x="680" y="300" width="160" height="150" rx="35" fill="#374151" />
+          <rect x="880" y="110" width="160" height="210" fill="#f8fafc" opacity=".85" />
+          <rect x="895" y="130" width="130" height="38" fill="#111827" opacity=".85" />
+          <circle cx="960" cy="215" r="45" fill="#374151" />
+          <rect x="890" y="280" width="140" height="12" fill="#111827" opacity=".6" />
+          <rect x="130" y="520" width="270" height="35" fill="#0f172a" />
+          <circle cx="970" cy="410" r="55" fill="#f59e0b" opacity=".28" filter="url(#blur-${rid})" />`;
+      }
+      if (type === "hall") {
+        body = `
+          <polygon points="160,40 1040,90 900,620 280,620" fill="#1c1917" opacity=".75" />
+          <polygon points="520,120 725,130 720,620 500,620" fill="#292524" />
+          ${Array.from({ length: 9 }).map((_, i) => `<rect x="${70 + i * 110}" y="${120 + (i % 2) * 45}" width="80" height="38" fill="#fef3c7" opacity=".45" transform="rotate(${i % 2 ? -5 : 4} ${70 + i * 110} 120)" />`).join("")}
+          ${Array.from({ length: 8 }).map((_, i) => `<circle cx="${360 + i * 80}" cy="${150 + i * 18}" r="18" fill="#fde68a" opacity=".55" />`).join("")}
+          <circle cx="290" cy="305" r="42" fill="#c98b68" />
+          <rect x="235" y="350" width="115" height="120" rx="25" fill="#0f172a" />
+          <circle cx="810" cy="305" r="40" fill="#b78361" />
+          <rect x="760" y="348" width="120" height="155" rx="20" fill="#44403c" />
+          <circle cx="610" cy="275" r="35" fill="#c98b68" />
+          <rect x="570" y="315" width="90" height="150" rx="22" fill="#111827" />
+          <ellipse cx="600" cy="580" rx="430" ry="45" fill="#f59e0b" opacity=".18" />`;
+      }
+      if (type === "street") {
+        body = `
+          <rect x="0" y="330" width="1200" height="290" fill="#020617" opacity=".75" />
+          <rect x="820" y="70" width="270" height="230" rx="16" fill="#111827" />
+          <text x="860" y="130" fill="#fecdd3" font-size="44" font-weight="900">LIVE</text>
+          <text x="860" y="185" fill="#bfdbfe" font-size="34" font-weight="900">TRUTH</text>
+          <text x="860" y="230" fill="#bfdbfe" font-size="34" font-weight="900">VIRAL</text>
+          <rect x="65" y="80" width="230" height="180" rx="10" fill="#dbeafe" opacity=".85" />
+          <text x="92" y="145" fill="#0f172a" font-size="38" font-weight="900">MISSING</text>
+          <text x="108" y="212" fill="#0f172a" font-size="32" font-weight="900">NORA</text>
+          <circle cx="390" cy="275" r="50" fill="#c98b68" />
+          <path d="M340 260 Q390 190 450 270" fill="#111827" />
+          <rect x="325" y="325" width="155" height="210" rx="35" fill="#020617" />
+          <circle cx="710" cy="270" r="48" fill="#d6a078" />
+          <path d="M660 250 Q710 185 765 260" fill="#292524" />
+          <rect x="640" y="320" width="175" height="220" rx="30" fill="#18181b" />
+          <rect x="600" y="300" width="95" height="70" rx="10" fill="#111827" />
+          <rect x="610" y="280" width="72" height="35" rx="6" fill="#e5e7eb" opacity=".85" />
+          ${Array.from({ length: 18 }).map((_, i) => `<line x1="${i * 70}" y1="0" x2="${i * 70 - 80}" y2="620" stroke="#bfdbfe" opacity=".23" stroke-width="3" />`).join("")}
+          <ellipse cx="600" cy="575" rx="500" ry="55" fill="#f0abfc" opacity=".22" />`;
+      }
+      if (type === "mirror") {
+        body = `
+          <rect x="470" y="70" width="330" height="500" rx="28" fill="#1f2937" stroke="#92400e" stroke-width="18" />
+          <rect x="500" y="105" width="270" height="430" rx="18" fill="#0f172a" opacity=".86" />
+          <circle cx="640" cy="250" r="48" fill="#d6a078" />
+          <path d="M590 235 Q640 165 700 250" fill="#111827" />
+          <rect x="570" y="305" width="150" height="210" rx="34" fill="#020617" />
+          <circle cx="345" cy="275" r="50" fill="#c98b68" />
+          <path d="M295 255 Q345 185 405 265" fill="#111827" />
+          <rect x="285" y="325" width="165" height="220" rx="35" fill="#111827" />
+          <rect x="850" y="250" width="220" height="190" rx="10" fill="#111827" opacity=".65" />
+          <rect x="95" y="145" width="220" height="280" rx="8" fill="#111827" opacity=".5" />
+          ${Array.from({ length: 13 }).map((_, i) => `<line x1="${505 + i * 20}" y1="120" x2="${470 + i * 25}" y2="530" stroke="#fde68a" opacity=".12" stroke-width="2" />`).join("")}`;
+      }
+
+      return `
+        <div class="scene-art ${compact ? "compact" : ""}">
+          <svg viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="bg-${rid}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="${gradients[0]}" />
+                <stop offset="55%" stop-color="${gradients[1]}" />
+                <stop offset="100%" stop-color="${gradients[2]}" />
+              </linearGradient>
+              <radialGradient id="glow-${rid}" cx="70%" cy="35%" r="55%">
+                <stop offset="0%" stop-color="rgba(255,255,255,.55)" />
+                <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+              </radialGradient>
+              <filter id="blur-${rid}"><feGaussianBlur stdDeviation="2.5" /></filter>
+            </defs>
+            <rect width="1200" height="620" fill="url(#bg-${rid})" />
+            <rect width="1200" height="620" fill="url(#glow-${rid})" opacity=".35" />
+            ${body}
+          </svg>
+          <div class="art-fade"></div>
+          <div class="art-label">${sceneLabel(type)}</div>
+        </div>`;
+    }
+
+    function sectionTag(text, mode = "dark") {
+      return `<div class="tag ${mode === "paper" ? "paper" : "dark"}">${escapeHTML(text)}</div>`;
+    }
+
+    function storyPanel(title, body, type = "") {
+      return `<div class="story-panel ${type}">${sectionTag(title, type === "paper" ? "paper" : "dark")}<div>${escapeHTML(body)}</div></div>`;
+    }
+
+    function choiceHints(choice) {
+      const hints = [];
+      const add = (key, label) => { if (choice[key]) hints.push(`${choice[key] > 0 ? "+" : ""}${choice[key]} ${label}`); };
+      add("truth", "Truth"); add("mercy", "Mercy"); add("grit", "Grit"); add("trust", "Trust"); add("nora", "Nora"); add("heat", "Heat"); add("hp", "HP");
+      if (choice.fight) hints.push("Fight");
+      if (choice.cost) hints.push("Cost");
+      return hints.map(h => `<span class="hint">${escapeHTML(h)}</span>`).join("");
+    }
+
+    function currentChapter() { return chapters[hero.chapter] || chapters[chapters.length - 1]; }
+    function currentImage() { return screen === "encounter" && encounter ? encounter.image : screen === "fight" && fight?.image ? fight.image : currentChapter().image; }
+
+    function render() {
+      $("mainArt").innerHTML = sceneArt(currentImage());
+      $("sideArt").innerHTML = sceneArt(currentImage(), true);
+      renderScreen();
+      renderSidebar();
+    }
+
+    function renderScreen() {
+      const chapter = currentChapter();
+      let html = "";
+
+      if (screen === "title") {
+        html = `
+          <div class="screen active">
+            <div class="pill">🔥 adult supernatural RPG</div>
+            <h1>THE WOMAN THE CITY ERASED</h1>
+            ${storyPanel("Opening image", "Nora's missing poster hangs in her own bedroom. Eli Vale is her estranged younger brother. He has one night, a key she mailed before forgetting him, and a city full of records that keep changing when no one is watching.")}
+            ${storyPanel("Old family damage", relationshipContext, "paper")}
+            <div class="btn-row"><button class="btn" onclick="startGame()">Find Nora</button></div>
+          </div>`;
+      }
+
+      if (screen === "chapter") {
+        html = `
+          <div class="screen active">
+            <div class="chapter-mark">Chapter ${hero.chapter + 1}</div>
+            <h2>${escapeHTML(chapter.title)}</h2>
+            ${storyPanel("The place", chapter.place, "place")}
+            ${storyPanel("Old family damage", relationshipContext, "paper")}
+            ${storyPanel("Scene", chapter.story)}
+            <div class="btn-row"><button class="btn" onclick="nextEncounter()">Follow the clue</button></div>
+          </div>`;
+      }
+
+      if (screen === "travel") {
+        html = `
+          <div class="screen active">
+            <h2>The case opens another door.</h2>
+            ${storyPanel("Between doors", "The next door is already unlocked. That usually means someone wants Eli to open it.")}
+            <div class="btn-row">
+              <button class="btn" onclick="nextEncounter()">Risk another scene</button>
+              <button class="btn secondary" onclick="startBoss()">Face ${escapeHTML(chapter.boss)}</button>
+            </div>
+          </div>`;
+      }
+
+      if (screen === "encounter" && encounter) {
+        html = `
+          <div class="screen active">
+            <div class="chapter-mark">A costly choice</div>
+            <h2>${escapeHTML(encounter.title)}</h2>
+            ${storyPanel("Clue", encounter.text)}
+            ${storyPanel("Thread through the case", "Eli is not wandering randomly. Each clue is tied to Nora's investigation or to the old family wound the city is using against them.", "clean")}
+            ${storyPanel("Evidence on the table", storyMemory, "paper")}
+            <div class="small-heading">Choose what Eli does</div>
+            <div class="choice-list">
+              ${encounter.choices.map((choice, index) => `
+                <button class="choice" onclick="choose(${index})">
+                  <div class="choice-inner">
+                    <div class="choice-num">${index + 1}</div>
+                    <div>
+                      <div class="choice-title">${escapeHTML(choice.label)}</div>
+                      <div class="hint-list">${choiceHints(choice)}</div>
+                    </div>
+                  </div>
+                </button>`).join("")}
+            </div>
+          </div>`;
+      }
+
+      if (screen === "fight" && fight) {
+        const s = stats();
+        const enemyPct = Math.max(0, Math.round((fight.enemyHp / fight.enemyMaxHp) * 100));
+        const incomingDamage = Math.max(2, fight.enemyAtk + (hero.relics.includes("Mirror Hand") && fight.boss ? 2 : 0) + (fight.charge >= 2 ? 8 : 0) - s.def);
+        const dangerLabel = fight.charge >= 2 ? "Heavy attack next" : fight.charge === 1 ? "Charging" : "Normal attack";
+        html = `
+          <div class="screen active">
+            <div class="chapter-mark" style="color:#fecaca">Combat</div>
+            <h2>${escapeHTML(fight.enemy)}</h2>
+            ${storyPanel("What took shape", `${enemyLore[fight.enemy] || "Something from the case has taken a body and is trying to stop Eli."}${fight.intro ? "\n\n" + fight.intro : ""}`, "paper")}
+            <div class="combat-grid">
+              <div class="combat-stat">
+                <div class="stat-title">Enemy HP</div>
+                <div class="big">${Math.max(0, fight.enemyHp)} / ${fight.enemyMaxHp}</div>
+                <div class="bar"><div class="bar-fill enemy" style="width:${enemyPct}%"></div></div>
+              </div>
+              <div class="combat-stat">
+                <div class="stat-title">Enemy Attack</div>
+                <div class="big">${fight.enemyAtk}</div>
+                <div class="subtle">Base damage before Eli's defense.</div>
+              </div>
+              <div class="combat-stat">
+                <div class="stat-title">Next Threat</div>
+                <div class="big" style="font-size:24px">${dangerLabel}</div>
+                <div class="subtle">Estimated hit: ${incomingDamage} HP</div>
+              </div>
+            </div>
+            ${storyPanel("Combat rhythm", "The enemy steadies itself between blows. When its pressure builds, guard or bleed for an opening.")}
+            <div class="btn-row">
+              <button class="btn" onclick="attack()">⚔ Attack</button>
+              <button class="btn secondary" onclick="defend()">🛡 Guard</button>
+              <button class="btn danger" onclick="desperateMove()">⚡ Desperate Strike</button>
+            </div>
+          </div>`;
+      }
+
+      if (screen === "ending" && ending) {
+        html = `
+          <div class="screen active">
+            <div class="pill">👑 ending unlocked</div>
+            <h2>${escapeHTML(ending.title)}</h2>
+            ${storyPanel("Aftermath", ending.text)}
+            <div class="story-panel clean">
+              <div class="subtle">Shareable run score</div>
+              <div style="font-size:54px; font-weight:950; line-height:1">${ending.score}</div>
+              <div class="subtle">Nora ${hero.nora}/12 • Truth ${hero.truth} • Trust ${hero.trust} • Grit ${hero.grit} • Heat ${hero.heat}</div>
+            </div>
+            <div class="btn-row">
+              <button class="btn" onclick="resetGame()">↻ New Run</button>
+              <button class="btn secondary" onclick="copyShareText()">↗ Copy Share Text</button>
+            </div>
+          </div>`;
+      }
+
+      $("gameScreen").innerHTML = html;
+    }
+
+    function renderSidebar() {
+      const s = stats();
+      const hpPct = Math.round((hero.hp / s.maxHp) * 100);
+      const noraPct = Math.round((hero.nora / 12) * 100);
+      $("hpText").textContent = `${hero.hp} / ${s.maxHp}`;
+      $("noraText").textContent = `${hero.nora} / 12`;
+      $("hpBar").style.width = `${clamp(hpPct, 0, 100)}%`;
+      $("noraBar").style.width = `${clamp(noraPct, 0, 100)}%`;
+      $("statsGrid").innerHTML = `
+        <div class="stat">⚔ ATK ${s.atk}</div>
+        <div class="stat">🛡 DEF ${s.def}</div>
+        <div class="stat">🔥 Grit ${hero.grit}</div>
+        <div class="stat">♥ Mercy ${hero.mercy}</div>
+        <div class="stat">📖 Truth ${hero.truth}</div>
+        <div class="stat">👁 Heat ${hero.heat}</div>`;
+
+      $("relicsList").innerHTML = hero.relics.length === 0
+        ? `<div class="subtle">No relics yet.</div>`
+        : hero.relics.map(r => {
+            const relic = relicPool.find(x => x.name === r);
+            return `<div class="relic"><strong>${escapeHTML(r)}</strong><span>${escapeHTML(relic?.desc || "Useful, dangerous, or both.")}</span></div>`;
+          }).join("");
+
+      $("costsList").innerHTML = hero.costs.length === 0
+        ? `<div class="subtle">Nothing permanent yet.</div>`
+        : hero.costs.map(c => `<div class="cost">${escapeHTML(c)}</div>`).join("");
+
+      $("logList").innerHTML = log.map(l => `<div class="list-item">${escapeHTML(l)}</div>`).join("");
+    }
+
+    function resetGame() {
+      hero = structuredClone(START);
+      screen = "title";
+      log = ["Rain taps the glass. Nora's missing poster curls on the wall."];
+      encounter = null;
+      fight = null;
+      ending = null;
+      seen = [];
+      storyMemory = "Nora's kettle clicks on and off. Eli still knows which cabinet holds the mugs.";
+      render();
+    }
+
+    function startGame() {
+      hero = structuredClone(START);
+      screen = "chapter";
+      log = ["Nora writes Eli's name on her palm. The ink fades before it dries."];
+      render();
+    }
+
+    function nextEncounter() {
+      const available = encounters.filter(e => !seen.includes(e.title));
+      const e = available.length ? pick(available) : pick(encounters);
+      seen.push(e.title);
+      encounter = e;
+      screen = "encounter";
+      render();
+    }
+
+    function applyChoice(choice) {
+      const s = stats();
+      hero.grit += choice.grit || 0;
+      hero.mercy += choice.mercy || 0;
+      hero.truth += choice.truth || 0;
+      hero.heat += choice.heat || 0;
+      hero.trust += choice.trust || 0;
+      hero.nora += choice.nora || 0;
+      hero.hp += choice.hp || 0;
+      if (choice.cost) hero.costs.push(choice.cost);
+      if (choice.relic && !hero.relics.includes(choice.relic)) hero.relics.push(choice.relic);
+      hero.nora = clamp(hero.nora, 0, 12);
+      hero.trust = clamp(hero.trust, 0, 12);
+      hero.hp = clamp(hero.hp, 0, s.maxHp);
+      hero.xp += 5;
+      if (hero.xp >= hero.level * 10) {
+        hero.xp = 0;
+        hero.level += 1;
+        hero.maxHp += 4;
+        hero.hp = hero.maxHp;
+        hero.atk += 1;
+        addLog("LEVEL UP: Eli gets steadier, not safer.");
+      }
+    }
+
+    function choose(index) {
+      const choice = encounter.choices[index];
+      addLog(choice.line);
+      const reveals = [
+        "Nora rubs her thumb over her empty ring finger, though she never wore a ring.",
+        "A receipt on the wall lists no item, only a name and the words paid in full.",
+        "Jax lowers the camera whenever someone asks him to help without filming.",
+        "Mrs. Ward never crosses out a name until the ink is dry.",
+        "The mirror version of Eli never looks at Nora's photograph unless Eli does first.",
+        "Every missing adult left behind one ordinary object no one bothered to return.",
+        "Nora's notes use gentler handwriting for strangers than Eli remembers her using for herself.",
+      ];
+      storyMemory = pick(reveals);
+      if (choice.fight) {
+        fight = {
+          enemy: choice.enemy,
+          enemyHp: choice.hpEnemy + hero.chapter * 10,
+          enemyMaxHp: choice.hpEnemy + hero.chapter * 10,
+          enemyAtk: choice.atkEnemy + hero.chapter * 3,
+          boss: false,
+          image: encounter.image,
+          charge: 0,
+          intro: choice.line,
+        };
+        screen = "fight";
+        render();
+        return;
+      }
+      const projectedHp = hero.hp + (choice.hp || 0);
+      applyChoice(choice);
+      if (projectedHp <= 0) gameOver("Eli pushed too hard and collapsed before finding the next clue.");
+      else screen = "travel";
+      render();
+    }
+
+    function attack(power = 1) {
+      if (!fight) return;
+      const s = stats();
+      const mirrorTax = hero.relics.includes("Mirror Hand") && fight.boss ? 2 : 0;
+      const heroHit = Math.max(2, Math.floor((s.atk + Math.floor(Math.random() * 7)) * power));
+      fight.enemyHp -= heroHit;
+      addLog(`Eli hits ${fight.enemy} for ${heroHit}.`);
+
+      if (fight.enemyHp <= 0) {
+        hero.xp += 8;
+        hero.grit += 1;
+        if (fight.boss) hero.nora = clamp(hero.nora + 1, 0, 12);
+        if (hero.xp >= hero.level * 10) {
+          hero.xp = 0;
+          hero.level += 1;
+          hero.maxHp += 4;
+          hero.hp = hero.maxHp;
+          hero.atk += 1;
+          addLog("LEVEL UP: Eli learns how to survive ugly truths.");
+        }
+        const wasBoss = fight.boss;
+        addLog(`${fight.enemy} breaks. Something small and personal falls from the dark.`);
+        fight = null;
+        if (wasBoss) finishChapter();
+        else screen = "travel";
+        render();
+        return;
+      }
+
+      const heavy = fight.charge >= 2;
+      const enemyHit = Math.max(2, fight.enemyAtk + mirrorTax + Math.floor(Math.random() * 8) + (heavy ? 8 : 0) - s.def);
+      hero.hp -= enemyHit;
+      fight.charge = heavy ? 0 : fight.charge + 1;
+      addLog(`${fight.enemy} strikes back for ${enemyHit}${heavy ? " with a charged blow" : ""}.`);
+      if (hero.hp <= 0) gameOver("Eli loses the fight. The case keeps moving without him.");
+      render();
+    }
+
+    function defend() {
+      if (!fight) return;
+      const s = stats();
+      const heal = 4 + hero.level + Math.floor(hero.trust / 3);
+      hero.hp = clamp(hero.hp + heal, 1, s.maxHp);
+      hero.mercy += 1;
+      fight.charge = Math.max(0, fight.charge - 1);
+      addLog(`Eli guards, catches his breath, and recovers ${heal} HP. The enemy's pressure drops.`);
+      render();
+    }
+
+    function desperateMove() {
+      hero.hp = Math.max(1, hero.hp - 5);
+      hero.heat += 1;
+      addLog("Eli burns himself out for one brutal opening.");
+      attack(1.8);
+    }
+
+    function startBoss() {
+      const chapter = currentChapter();
+      const hp = chapter.bossHp + hero.chapter * 12;
+      fight = {
+        enemy: chapter.boss,
+        enemyHp: hp,
+        enemyMaxHp: hp,
+        enemyAtk: chapter.bossAtk,
+        boss: true,
+        image: chapter.image,
+        charge: 1,
+        intro: `${chapter.boss} is blocking the next piece of Nora's memory.`,
+      };
+      screen = "fight";
+      addLog(`${chapter.boss} turns the page before Eli touches it.`);
+      render();
+    }
+
+    function finishChapter() {
+      if (hero.chapter >= chapters.length - 1) {
+        finishGame();
+        return;
+      }
+      hero.chapter += 1;
+      hero.hp = hero.maxHp;
+      hero.nora = clamp(hero.nora + 1, 0, 12);
+      screen = "chapter";
+    }
+
+    function finishGame() {
+      let title = "Nora Comes Home";
+      let text = "Nora comes home with two notebooks, one suitcase, and a habit of writing Eli's name on her wrist before bed. Some mornings she looks at him for a second too long. He makes coffee. He waits. She remembers before it gets cold.";
+      if (hero.nora <= 3) {
+        title = "The Almost Rescue";
+        text = "The machine breaks. Nora breathes. In the kitchen, she sets out two mugs and asks which one is his. Eli points. She nods, writes it down, and tapes the note inside the cabinet.";
+      } else if (hero.heat > hero.truth + hero.trust) {
+        title = "The Case That Ate Them";
+        text = "Nora survives. Her name trends for nine days. Flowers pile outside her building until they rot in the rain. When Eli takes her for groceries, three strangers whisper her quotes back to her.";
+      } else if (hero.grit > hero.mercy + hero.trust + 5) {
+        title = "The Brother Made of Knives";
+        text = "Nora comes back. So does the look people get before they answer Eli. At dinner, he reaches for the salt and Nora's hand moves away before she can stop it.";
+      } else if (hero.truth >= 9 && hero.trust >= 7) {
+        title = "The Truth Stays Gentle";
+        text = "At dawn, Nora stands in the crosswalk and says her own name. The traffic lights change all at once. Around her, strangers unfold wet scraps of paper and read the names she saved.";
+      }
+      const score = hero.nora * 8 + hero.truth * 5 + hero.trust * 4 + hero.mercy * 3 + hero.grit * 2 + hero.heat - hero.costs.length * 5;
+      ending = { title, text, score };
+      screen = "ending";
+    }
+
+    function gameOver(reason) {
+      ending = {
+        title: "You Lost",
+        text: reason + " Nora's poster stays on the wall. Start again. The case will rearrange itself.",
+        score: hero.nora * 5 + hero.truth + hero.grit,
+      };
+      screen = "ending";
+    }
+
+    function copyShareText() {
+      if (!ending) return;
+      const text = `I got ${ending.title} in THE WOMAN THE CITY ERASED with score ${ending.score}. Nora ${hero.nora}/12, Truth ${hero.truth}, Trust ${hero.trust}, Grit ${hero.grit}, Heat ${hero.heat}.`;
+      navigator.clipboard?.writeText(text);
+      addLog("Share text copied.");
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
